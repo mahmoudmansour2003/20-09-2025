@@ -1,0 +1,209 @@
+import React, { useState, useEffect } from 'react';
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import Header from "@/components/layout/Header";
+import Index from "./pages/Index";
+import Network from "./pages/Network";
+import Solutions from "./pages/Solutions";
+import Training from "./pages/Training";
+import NotFound from "./pages/NotFound";
+
+import StoreNew from "./pages/StoreNew";
+import PulsarPlus from "./pages/pulsar-plus";
+import Login from "./pages/Login";
+import Cart from "./pages/cart";
+import PurchaseSuccess from "./pages/PurchaseSuccess";
+import Landing from "./pages/Landing";
+import QuoteRequest from "./pages/QuoteRequest";
+import PartnerProgram from "./pages/PartnerProgram";
+import Smartplug from "./pages/Smartplug";
+import TheAppPage from "./components/TheAppPage";
+import Fastplug from "./pages/Fastplug";
+import ScrollToTopArrow from './components/ui/ScrollToTopArrow';
+import { CartProvider } from "@/context/CartContext";
+import { AuthProvider } from "@/context/AuthContext";
+import ProtectedRoute from "@/components/ProtectedRoute";
+import Checkout from "./pages/checkout";
+import MobileCharger from "./pages/mobile-charger";
+import AdminPanelNew from "./pages/AdminPanelNew";
+import ModeratorDashboard from "./pages/ModeratorDashboard";
+import PartnerPortal from "./pages/PartnerPortal";
+import PartnerApplication from "./pages/PartnerApplication";
+import UserProfile from "./pages/UserProfile";
+import VerifyEmail from "./pages/VerifyEmail";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+import i1n from './i18n';
+
+const queryClient = new QueryClient();
+
+const AppContent = () => {
+  const location = useLocation();
+  const showHeader = location.pathname !== '/';
+
+  return (
+    <>
+      {showHeader && <Header />}
+      {showHeader && <ScrollToTopArrow />}
+      <div className={showHeader ? "pt-24" : ""}>
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          
+          {/* Protected Routes */}
+          <Route path="/home" element={
+            <ProtectedRoute>
+              <Index />
+            </ProtectedRoute>
+          } />
+          <Route path="/network" element={
+            <ProtectedRoute>
+              <Network />
+            </ProtectedRoute>
+          } />
+          <Route path="/solutions" element={
+            <ProtectedRoute>
+              <Solutions />
+            </ProtectedRoute>
+          } />
+          <Route path="/training" element={
+            <ProtectedRoute>
+              <Training />
+            </ProtectedRoute>
+          } />
+
+          <Route path="/store" element={
+            <ProtectedRoute>
+              <StoreNew />
+            </ProtectedRoute>
+          } />
+          <Route path="/store/pulsar-plus" element={
+            <ProtectedRoute>
+              <PulsarPlus />
+            </ProtectedRoute>
+          } />
+          <Route path="/mobile-charger" element={
+            <ProtectedRoute>
+              <MobileCharger />
+            </ProtectedRoute>
+          } />
+          <Route path="/cart" element={
+            <ProtectedRoute>
+              <Cart />
+            </ProtectedRoute>
+          } />
+          <Route path="/purchase-success" element={
+            <ProtectedRoute>
+              <PurchaseSuccess />
+            </ProtectedRoute>
+          } />
+          <Route path="/checkout" element={
+            <ProtectedRoute>
+              <Checkout />
+            </ProtectedRoute>
+          } />
+          <Route path="/quote-request" element={
+            <ProtectedRoute>
+              <QuoteRequest />
+            </ProtectedRoute>
+          } />
+          <Route path="/partner-program" element={
+            <ProtectedRoute>
+              <PartnerProgram />
+            </ProtectedRoute>
+          } />
+          <Route path="/smartplug" element={
+            <ProtectedRoute>
+              <PulsarPlus />
+            </ProtectedRoute>
+          } />
+          <Route path="/the-app" element={
+            <ProtectedRoute>
+              <TheAppPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/profile" element={
+            <ProtectedRoute>
+              <UserProfile />
+            </ProtectedRoute>
+          } />
+          <Route path="/fastplug" element={
+            <ProtectedRoute>
+              <Fastplug />
+            </ProtectedRoute>
+          } />
+          
+          {/* Admin Routes */}
+          <Route path="/admin" element={
+            <ProtectedRoute requireAdmin={true}>
+              <AdminPanelNew />
+            </ProtectedRoute>
+          } />
+          
+          {/* Moderator Routes */}
+          <Route path="/moderator" element={
+            <ProtectedRoute requireModerator={true}>
+              <ModeratorDashboard />
+            </ProtectedRoute>
+          } />
+          
+          {/* Partner Routes */}
+          <Route path="/partner-portal" element={
+            <ProtectedRoute requirePartner={true}>
+              <PartnerPortal />
+            </ProtectedRoute>
+          } />
+          <Route path="/partner-application" element={
+            <ProtectedRoute>
+              <PartnerApplication />
+            </ProtectedRoute>
+          } />
+          
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </div>
+    </>
+  );
+};
+
+const App = () => {
+  const [, setLanguage] = useState(i1n.language);
+
+  useEffect(() => {
+    const handleLanguageChange = (lng: string) => {
+      setLanguage(lng);
+    };
+
+    i1n.on('languageChanged', handleLanguageChange);
+
+    return () => {
+      i1n.off('languageChanged', handleLanguageChange);
+    };
+  }, []);
+
+  return (
+    <>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <AuthProvider>
+          <CartProvider>
+            <TooltipProvider>
+              <AppContent />
+            </TooltipProvider>
+          </CartProvider>
+          </AuthProvider>
+        </BrowserRouter>
+      </QueryClientProvider>
+      <Toaster />
+      <Sonner />
+    </>
+  );
+};
+
+export default App;
